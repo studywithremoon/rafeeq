@@ -1,8 +1,1 @@
-const V = 'rafeeq-v4';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'nlp.js', 'config.js', 'code.js', 'import.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(m => m || caches.match('./'))));
-});
+const V="rafeeq-v6",CORE=["./","index.html","rafeeq.min.js","config.js","manifest.webmanifest","icon-192.png","icon-512.png"];self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(e=>e.addAll(CORE)).then(()=>self.skipWaiting()))}),self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(e=>Promise.all(e.filter(e=>e!==V).map(e=>caches.delete(e)))).then(()=>self.clients.claim()))}),self.addEventListener("fetch",e=>{const t=e.request;"GET"!==t.method||new URL(t.url).origin!==location.origin||t.headers.has("range")||e.respondWith(caches.open(V).then(async n=>{const a=await n.match(t,{ignoreSearch:!0}),i=fetch(t).then(e=>(e&&e.ok&&n.put(t,e.clone()),e)).catch(()=>null);return a?(e.waitUntil(i),a):await i||await n.match("./")||Response.error()}))});
