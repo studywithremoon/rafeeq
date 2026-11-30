@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://studywithremoon.github.io/rafeeq/sitemap.xml
