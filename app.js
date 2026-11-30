@@ -80,7 +80,10 @@ function viewAdd(fromQuick) {
     `<div class="card"><label>اسم المادة</label><input type="text" id="mt" placeholder="مثلاً: أحياء - الخلية" value="">
     <label>المحتوى</label><textarea class="in" id="mx" placeholder="الصق الدرس هنا...">${esc(fromQuick || '')}</textarea>
     <label>أو ارفع ملف نصي (txt / md)</label><input type="file" id="mf" accept=".txt,.md,text/plain">
-    <p class="muted">الملفات والنصوص بتفضل على جهازك ومبتتبعتش لأي مكان.</p>
+    <label>أو ارفع PDF أو صورة (بنقرا الكلام منها)</label><input type="file" id="mf2" accept="application/pdf,image/*">
+    <label>أو صوّر صفحة بالكاميرا</label><input type="file" id="mf3" accept="image/*" capture="environment">
+    <div id="impst"></div>
+    <p class="muted">الملفات والنصوص بتفضل على جهازك ومبتتبعتش لأي مكان. قراءة الصور بتشتغل أحسن مع الطباعة الواضحة، والخط اليدوي ممكن يطلع فيه غلطات فراجع النص.</p>
     <button class="btn block" data-a="saveMat">احفظ وابدأ</button></div>`, 'lib');
   const f = document.getElementById('mf');
   f && f.addEventListener('change', () => { const file = f.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { document.getElementById('mx').value = r.result; const t = document.getElementById('mt'); if (!t.value) t.value = file.name.replace(/\.[^.]+$/, ''); }; r.readAsText(file); });
