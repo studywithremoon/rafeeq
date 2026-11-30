@@ -16,8 +16,11 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); }
 function mark() { const t = today(); if (!db.days.includes(t)) { db.days.push(t); save(); } }
 function streak() { let n = 0, t = today(); const s = new Set(db.days); if (!s.has(t)) t -= DAY; while (s.has(t)) { n++; t -= DAY; } return n; }
-const P={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',lib:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 7h6"/>',game:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="18" cy="14" r=".8"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',sum:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',term:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',cards:'<rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',sheet:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',party:'<path d="M4 20l5-13 8 8z"/><path d="M14 4v2M19 9h2M18 4l-1 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',fire:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'};
+const P={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',lib:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 7h6"/>',game:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="18" cy="14" r=".8"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',sum:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',term:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',cards:'<rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',sheet:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',party:'<path d="M4 20l5-13 8 8z"/><path d="M14 4v2M19 9h2M18 4l-1 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>',fire:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'};
 const ic = (n, sz = 24) => `<svg class="svg" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+const SUP = (window.RAFEEQ_CONFIG && window.RAFEEQ_CONFIG.support) || {};
+const hasSupport = () => !!SUP.number;
+const supportCard = () => hasSupport() ? `<a class="support" href="#/support"><span class="ic">${ic('heart')}</span><span class="tx"><b>ادعم رفيق</b><small>اختياري خالص، ومفيش حاجة بتتقفل لو مدعمتش</small></span><span class="chev">‹</span></a>` : '';
 const mat = id => db.materials.find(m => m.id === id);
 
 const BOX_DAYS = [0, 1, 3, 7, 14, 30];
@@ -61,6 +64,7 @@ function viewHome() {
     <h2 class="sec">مواديك (${n})</h2>
     ${n ? db.materials.slice().reverse().slice(0, 3).map(itemM).join('') : `<div class="empty"><div class="big">${ic('book',48)}</div>لسه مفيش مواد. ضيف أول مادة وابدأ.</div>`}
     <button class="btn block" data-go="#/add">+ ضيف مادة جديدة</button>
+    ${supportCard()}
     <div class="credit">إعداد ✨ Remoon Esam ✨</div>`, '');
 }
 function itemM(m) {
@@ -216,12 +220,24 @@ function viewMemo() {
     ${memo.cards.every(c => c.done) ? `<div class="card center" style="margin-top:12px"><h3>كسبت في ${memo.tries.toLocaleString('ar-EG')} محاولة</h3><button class="btn block" data-a="startMemo" data-id="${memo.id}">العب تاني</button></div>` : ''}`, 'games');
 }
 
+function viewSupport() {
+  if (!hasSupport()) return go('#/');
+  const row = (label, v, k) => v ? `<div class="pay"><div><small>${label}</small><b dir="ltr">${esc(v)}</b></div><button class="btn alt sm" data-a="copyPay" data-v="${esc(v)}">انسخ</button></div>` : '';
+  page(hero('ادعم رفيق', 'لو التطبيق فادك', true),
+    `<div class="card center"><div class="big" style="color:var(--p2)">${ic('heart', 48)}</div><h3>شكراً إنك هنا</h3>
+    <p>رفيق مجاني وهيفضل مجاني لكل الطلبة. مفيش إعلانات ومفيش اشتراكات، وكل حاجة شغالة على موبايلك.</p>
+    <p>لو حبيت تساهم في إنه يكمل ويتطور، تقدر تبعت أي مبلغ على قدّك. ولو مش عايز، كمّل مذاكرة وانت مبسوط، ومفيش حاجة هتتغير.</p></div>
+    <div class="card"><h3>طرق الدعم</h3>${row(SUP.label || 'إنستاباي وأورنج كاش', SUP.number)}<p class="muted">ابعت على إنستاباي أو أورنج كاش للرقم ده.</p>
+    <p class="muted">التحويل بيتم من تطبيق البنك أو المحفظة اللي عندك مباشرة. رفيق مبيستلمش فلوس ومبيحفظش أي بيانات دفع.</p></div>
+    <div class="credit">إعداد ✨ Remoon Esam ✨</div>`, 'me');
+}
 function viewMe() {
   const total = db.materials.length, cards = db.materials.reduce((a, m) => a + m.cards.length, 0);
   page(hero('حسابي', 'بياناتك عندك انت بس', false),
     `<div class="grid"><div class="card center"><div class="score">${streak().toLocaleString('ar-EG')}</div><div class="muted">يوم متتالي</div></div><div class="card center"><div class="score">${cards.toLocaleString('ar-EG')}</div><div class="muted">كارت في ${total.toLocaleString('ar-EG')} مادة</div></div></div>
     <div class="card"><h3>النسخة الاحتياطية</h3><p class="muted">كل حاجة متخزنة على موبايلك. لو هتغير الموبايل أو تمسح المتصفح، خد نسخة الأول.</p><div class="row2"><button class="btn alt" data-a="export">حفظ نسخة</button><button class="btn alt" data-a="import">استرجاع نسخة</button></div><input type="file" id="imp" accept="application/json" hidden></div>
     <div class="card"><h3>عن رفيق</h3><p>تطبيق مذاكرة مجاني للكل. بيلخص ويعمل كروت وأسئلة وخطة، وكله شغال على جهازك من غير حساب ومن غير ما موادك تتبعت لأي مكان.</p><p class="muted">التلخيص والأسئلة بتتعمل بطرق ذكية على الجهاز، مش بذكاء اصطناعي، فالنتيجة بتبقى أحسن مع النصوص الواضحة والمرتبة.</p></div>
+    ${supportCard()}
     <button class="btn danger block" data-a="wipe">امسح كل البيانات</button>
     <div class="credit">إعداد ✨ Remoon Esam ✨</div>`, 'me');
   const imp = document.getElementById('imp');
@@ -254,6 +270,7 @@ document.addEventListener('click', e => {
   else if (a === 'tStop') { tm = null; tick(); }
   else if (a === 'tick') { const d = db.plan.days[+el.dataset.d].tasks[+el.dataset.t]; d.done = el.checked; save(); mark(); route(); }
   else if (a === 'export') { const b = new Blob([JSON.stringify(db)], { type: 'application/json' }); const u = document.createElement('a'); u.href = URL.createObjectURL(b); u.download = 'rafeeq-backup.json'; u.click(); }
+  else if (a === 'copyPay') { navigator.clipboard && navigator.clipboard.writeText(el.dataset.v).then(() => toast('اتنسخ')); }
   else if (a === 'import') document.getElementById('imp').click();
   else if (a === 'wipe') { if (confirm('هتمسح كل حاجة من على الجهاز. متأكد؟')) { db = { materials: [], plan: null, days: [], v: 1 }; save(); toast('اتمسح'); route(); } }
 });
@@ -273,6 +290,7 @@ function route() {
     case 'games': return viewGames();
     case 'memo': return viewMemo();
     case 'me': return viewMe();
+    case 'support': return viewSupport();
     default: return viewHome();
   }
 }

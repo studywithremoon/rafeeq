@@ -73,3 +73,6 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .flash .face{width:100%}
 .hero .logo{font-family:inherit}
 .flash .face{color:var(--ink)}.item{box-shadow:0 2px 8px rgba(76,29,149,.05)}
+.support{display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px;border-radius:20px;background:linear-gradient(135deg,#fce7f3,#ede9fe);text-decoration:none;color:inherit;border:1px solid #f5d0fe}
+.support .ic{width:42px;height:42px;border-radius:13px;background:#fff;display:grid;place-items:center;color:#c026d3;flex:none}.support .tx{flex:1}.support .tx b{display:block}.support .tx small{color:var(--mut);font-size:12px}
+.pay{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pay>div{flex:1}.pay small{display:block;color:var(--mut)}.pay b{font-size:17px;direction:ltr;text-align:right;display:block}
