@@ -48,7 +48,7 @@ const TOOLS = [
   ['plan', 'plan', 'خطة المذاكرة', 'جدول يومي لحد الامتحان', 't6'],
   ['sheet', 'sheet', 'ورقة مراجعة', 'ورقة واحدة تتطبع أو تتحفظ', 't5'],
   ['games', 'brain', 'ألعاب الذاكرة', 'ثبّت المعلومة وانت بتلعب', 't8'],
-  ['code', 'code', 'مساعد الكود', 'جرّب كود واتعلم البرمجة', 't7', 'قريب'],
+  ['code', 'code', 'مساعد الكود', 'جرّب كود واتعلم البرمجة', 't7'],
 ];
 
 function viewHome() {
@@ -155,7 +155,7 @@ function viewQuiz(m) {
 function viewTool(name) {
   if (name === 'plan') return go('#/plan');
   if (name === 'games') return go('#/games');
-  if (name === 'code') return page(hero('مساعد الكود', 'جاي في الخطوة الجاية', true), `<div class="empty"><div class="big">${ic('code',48)}</div><p>بنجهز مكان تجرب فيه كود وتتعلم برمجة، كله مجاني وعلى جهازك.</p></div>`, '');
+  if (name === 'code') return go('#/code');
   const t = TOOLS.find(x => x[0] === name); if (!t) return go('#/');
   page(hero(t[2], 'اختار المادة', true), db.materials.length ? db.materials.map(m => `<a class="item" href="#/m/${m.id}/${name}"><span class="ic">${ic(t[1])}</span><span class="tx"><b>${esc(m.title)}</b><small>${t[3]}</small></span><span class="chev">‹</span></a>`).join('') : `<div class="empty"><div class="big">${ic('book',48)}</div>ضيف مادة الأول.<br><br><button class="btn" data-go="#/add">+ ضيف مادة</button></div>`, '');
 }
@@ -275,6 +275,7 @@ document.addEventListener('click', e => {
   else if (a === 'wipe') { if (confirm('هتمسح كل حاجة من على الجهاز. متأكد؟')) { db = { materials: [], plan: null, days: [], v: 1 }; save(); toast('اتمسح'); route(); } }
 });
 
+window.RAF = { esc, ic, page, hero, toast, mark, go: h => go(h), routes: {} };
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
@@ -291,7 +292,7 @@ function route() {
     case 'memo': return viewMemo();
     case 'me': return viewMe();
     case 'support': return viewSupport();
-    default: return viewHome();
+    default: return (window.RAF.routes[p[0]] || viewHome)(p);
   }
 }
 window.addEventListener('hashchange', route);
