@@ -52,7 +52,7 @@ const CARDS = [
 function viewCode() {
   page(hero('مساعد الكود', 'اتعلم وجرّب من موبايلك', true),
     `<div class="grid">${CARDS.map(([k, i, t, d, c]) => `<a class="tile ${c}" href="#/code/${k}"><span class="ic">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
-    <div class="card" style="margin-top:14px"><b>ملحوظة</b><p class="muted">الكود بيتشغل على موبايلك جوه المتصفح، ومبيتبعتش لأي مكان. ده مساعد تعلّم مش ذكاء اصطناعي، فهو بيشرح الأخطاء الشائعة ويصحح التمارين بالاختبارات.</p></div>`, '');
+    <div class="card" style="margin-top:14px"><b>ملحوظة</b><p class="muted">الكود بيتشغل على موبايلك جوه المتصفح، ومبيتبعتش لأي مكان. ده مساعد تعلّم بيشرح الأخطاء الشائعة ويصحح التمارين بالاختبارات.</p></div>`, '');
 }
 
 /* ---------- الملعب ---------- */

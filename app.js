@@ -1,4 +1,4 @@
-/* محرك التلخيص والتحليل — شغال كله على جهازك، من غير إنترنت ومن غير ذكاء اصطناعي مدفوع */
+/* محرك التلخيص والتحليل — شغال كله على جهازك، من غير إنترنت ومن غير أي خدمة خارجية */
 (function (root) {
   'use strict';
 
@@ -1274,7 +1274,7 @@
       <div class="card"><h3>إحصائياتك</h3><div class="stats"><div class="stat"><b>${ar(db.materials.length)}</b><small>مادة</small></div><div class="stat"><b>${ar(cards)}</b><small>كارت</small></div><div class="stat"><b>${ar(acc)}%</b><small>دقة الاختبارات</small></div><div class="stat"><b>${ar(streak())}</b><small>يوم متتالي</small></div></div><p class="muted small">عدد الأسئلة اللي جاوبتها: ${ar(st.q)} · صح ${ar(st.c)}</p></div>
       <div class="card"><div class="cardhead"><h3>الشكل</h3><button class="chipbtn" data-a="theme">${dark ? 'نهاري' : 'ليلي'}</button></div><p class="muted small">بيفضل زي ما اخترته في كل مرة تفتح التطبيق.</p></div>
       <div class="card"><h3>النسخة الاحتياطية</h3><p class="muted">كل حاجة متخزنة على موبايلك. لو هتغير الموبايل أو تمسح المتصفح، خد نسخة الأول.</p><div class="row2"><button class="btn alt" data-a="export">حفظ نسخة</button><button class="btn alt" data-a="import">استرجاع نسخة</button></div><input type="file" id="imp" accept="application/json" hidden></div>
-      <div class="card"><h3>عن رفيق</h3><p>تطبيق مذاكرة مجاني للكل. بيلخص ويعمل كروت وأسئلة وخطة، وكله شغال على جهازك من غير حساب ومن غير ما موادك تتبعت لأي مكان.</p><p class="muted small">التلخيص والأسئلة بتتعمل بطرق تحليل نص على الجهاز، مش بذكاء اصطناعي مدفوع، فالنتيجة بتبقى أحسن مع النصوص الواضحة والمرتبة.</p></div>
+      <div class="card"><h3>عن رفيق</h3><p>تطبيق مذاكرة مجاني للكل. بيلخص ويعمل كروت وأسئلة وخطة، وكله شغال على جهازك من غير حساب ومن غير ما موادك تتبعت لأي مكان.</p><p class="muted small">التلخيص والأسئلة بتتعمل بطرق تحليل نص على الجهاز، فمفيش حاجة بتتبعت لأي مكان، فالنتيجة بتبقى أحسن مع النصوص الواضحة والمرتبة.</p></div>
       ${supportCard()}
       <button class="btn danger block" data-a="wipe">امسح كل البيانات</button>
       <div class="credit">إعداد ✨ Remoon Esam ✨</div>`, 'me');

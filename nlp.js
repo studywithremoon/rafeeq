@@ -1,4 +1,4 @@
-/* محرك التلخيص والأسئلة - شغال كله على جهازك، من غير إنترنت ومن غير ذكاء اصطناعي مدفوع */
+/* محرك التلخيص والأسئلة - شغال كله على جهازك، من غير إنترنت ومن غير أي خدمة خارجية */
 const NLP = (() => {
   const AR_STOP = new Set(`في من على الى إلى عن مع هذا هذه ذلك تلك هو هي هم هن انا نحن انت كان كانت يكون تكون ان أن إن إنه انه انها إنها التي الذي الذين اللي ده دي دول كل بعض او أو ثم لكن لا لم لن قد ما ماذا لماذا كيف حيث اذا إذا اي أي عند عندما بين بعد قبل خلال حتى منذ هناك هنا ايضا أيضا فقط جدا كما لقد وقد وهو وهي وان وأن بأن لأن لان به بها بهم له لها لهم منه منها فيه فيها عليه عليها اليه اليها ضد غير سوى مثل بل ليس ليست يمكن يجب هل`.split(/\s+/));
   const EN_STOP = new Set(`the a an and or but if of to in on at by for with from as is are was were be been being this that these those it its they them their we our you your he she his her i not no do does did can could should would will may might must have has had than then so such which who whom what when where why how also into over under about between after before during per each any all some more most other`.split(/\s+/));
