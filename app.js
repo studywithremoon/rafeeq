@@ -913,7 +913,6 @@
         <div class="stat ${st ? 'hot' : ''}"><b>${ar(st)}</b><small>يوم متتالي</small></div>
       </div>
       <div class="vchip" data-rv-visits hidden></div>
-      <a class="rvpromo" href="#/reviews"><span class="pico">💬</span><span class="ptx"><b>رأيك في الموقع</b><small>إيه اللي عجبك وإيه اللي محتاج تعديل</small></span><span class="pavg" id="rvPromoAvg"></span></a>
       ${due ? `<div class="card due"><div class="duetx"><b>${ar(due)} كارت مستني مراجعتك النهاردة</b><small>خد ٥ دقايق وراجعهم</small></div><button class="btn sm" data-go="#/review">راجع</button></div>` : ''}
       <h2 class="sec">أدواتك</h2>
       <div class="grid">${TOOLS.map(([k, icn, t, d, c]) => `<a class="tile ${c}" href="#/tool/${k}"><span class="ic">${ic(icn, 22)}</span><span class="tt"><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
