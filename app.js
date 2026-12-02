@@ -920,8 +920,7 @@
       <div class="sechead"><h2 class="sec">مواديك</h2>${n > 3 ? `<a class="link" href="#/lib">كل المواد</a>` : ''}</div>
       ${n ? db.materials.slice().reverse().slice(0, 3).map(itemM).join('') : empty('book', 'لسه مفيش مواد', 'ضيف أول مادة وابدأ تلخص وتذاكر', `<button class="btn" data-go="#/add">+ ضيف مادة</button>`)}
       <button class="btn block ghost" data-go="#/add">+ ضيف مادة جديدة</button>
-      ${supportCard()}
-      <div class="credit">إعداد ✨ Remoon Esam ✨</div>`, '');
+      ${supportCard()}`, '');
   }
 
   function itemM(m) {
@@ -1113,7 +1112,6 @@
           <b class="lbl">الخلاصة</b>${sum.points.map(p => `<div class="pt">${esc(p)}</div>`).join('')}
           <b class="lbl">كلمات مفتاحية</b><div class="chips">${NLP.keywords(m.text, 10).map(k => `<span class="chip">${esc(k.word)}</span>`).join('')}</div>
           ${d.length ? `<b class="lbl">تعريفات</b>` + d.slice(0, 8).map(x => `<div class="term"><b>${esc(x.term)}</b><span>${esc(x.def)}</span></div>`).join('') : ''}
-          <div class="credit">إعداد ✨ Remoon Esam ✨ · رفيق</div>
         </div>
         <button class="btn block" data-a="print">${ic('print', 16)} اطبع أو احفظ PDF</button>`;
     } else {
@@ -1292,8 +1290,7 @@
       <div class="card"><h3>النسخة الاحتياطية</h3><p class="muted">كل حاجة متخزنة على موبايلك. لو هتغير الموبايل أو تمسح المتصفح، خد نسخة الأول.</p><div class="row2"><button class="btn alt" data-a="export">حفظ نسخة</button><button class="btn alt" data-a="import">استرجاع نسخة</button></div><input type="file" id="imp" accept="application/json" hidden></div>
       <div class="card"><h3>عن رفيق</h3><p>تطبيق مذاكرة مجاني للكل. بيلخص ويعمل كروت وأسئلة وخطة، وكله شغال على جهازك من غير حساب ومن غير ما موادك تتبعت لأي مكان.</p><p class="muted small">التلخيص والأسئلة بتتعمل بطرق تحليل نص على الجهاز، فمفيش حاجة بتتبعت لأي مكان، فالنتيجة بتبقى أحسن مع النصوص الواضحة والمرتبة.</p></div>
       ${supportCard()}
-      <button class="btn danger block" data-a="wipe">امسح كل البيانات</button>
-      <div class="credit">إعداد ✨ Remoon Esam ✨</div>`, 'me');
+      <button class="btn danger block" data-a="wipe">امسح كل البيانات</button>`, 'me');
     const imp = document.getElementById('imp');
     imp && imp.addEventListener('change', () => {
       const f = imp.files[0]; if (!f) return;
@@ -1316,8 +1313,7 @@
       `<div class="card center"><div class="big" style="color:var(--p2)">${ic('heart', 44)}</div><h3>شكراً إنك هنا</h3>
       <p>رفيق مجاني وهيفضل مجاني لكل الطلبة. مفيش إعلانات ومفيش اشتراكات، وكل حاجة شغالة على موبايلك.</p>
       <p>لو حبيت تساهم في إنه يكمل ويتطور، تقدر تبعت أي مبلغ على قدّك. ولو مش عايز، كمّل مذاكرة وانت مبسوط، ومفيش حاجة هتتغير.</p></div>
-      <div class="card"><h3>طرق الدعم</h3>${row(SUP.label || 'إنستاباي وأورنج كاش', SUP.number)}<p class="muted small">التحويل بيتم من تطبيق البنك أو المحفظة اللي عندك مباشرة. رفيق مبيستلمش فلوس ومبيحفظش أي بيانات دفع.</p></div>
-      <div class="credit">إعداد ✨ Remoon Esam ✨</div>`, 'me');
+      <div class="card"><h3>طرق الدعم</h3>${row(SUP.label || 'إنستاباي وأورنج كاش', SUP.number)}<p class="muted small">التحويل بيتم من تطبيق البنك أو المحفظة اللي عندك مباشرة. رفيق مبيستلمش فلوس ومبيحفظش أي بيانات دفع.</p></div>`, 'me');
   }
 
   /* ---------- الأحداث ---------- */
