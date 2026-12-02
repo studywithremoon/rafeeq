@@ -117,6 +117,17 @@
     if (!host) return;
     var started = Date.now();
     host.innerHTML =
+      '<div class="rv-rate" id="rvRate">' +
+        '<b class="rv-rateh">قيّم رفيق بضغطة</b>' +
+        '<div class="rv-ratepick" id="rvRatePick" role="group" aria-label="قيّم من ٥">' +
+          '<button type="button" class="rv-rp" data-v="1" aria-label="نجمة">★</button>' +
+          '<button type="button" class="rv-rp" data-v="2" aria-label="نجمتان">★</button>' +
+          '<button type="button" class="rv-rp" data-v="3" aria-label="٣ نجوم">★</button>' +
+          '<button type="button" class="rv-rp" data-v="4" aria-label="٤ نجوم">★</button>' +
+          '<button type="button" class="rv-rp" data-v="5" aria-label="٥ نجوم">★</button>' +
+        '</div>' +
+        '<div class="rv-ratestat" id="rvRateStat">بيتحمّل…</div>' +
+      '</div>' +
       '<div id="rvSum">' + '<div class="rv-skel"></div></div>' +
       '<form class="rv-form" id="rvForm" novalidate>' +
         '<h3 class="rv-h">رأيك في الموقع</h3>' +
@@ -156,6 +167,33 @@
       var all = pick.querySelectorAll('.rv-p');
       for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', +all[i].getAttribute('data-v') <= rating);
     });
+    var ratePick = host.querySelector('#rvRatePick');
+    var rateStat = host.querySelector('#rvRateStat');
+    function paintRate(st, mine2) {
+      if (!st) { rateStat.textContent = ''; return; }
+      var n = Number(st.count) || 0, a = Number(st.avg) || 0;
+      rateStat.textContent = n ? ('متوسط ' + a.toFixed(1).replace('.0', '') + ' من ٥ · ' + ar(n) + ' مقيّم') : 'لسه مفيش تقييمات — كن أول واحد';
+      var all = ratePick.querySelectorAll('.rv-rp');
+      for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', mine2 ? +all[i].getAttribute('data-v') <= mine2 : false);
+    }
+    var mine = 0;
+    try { mine = parseInt(localStorage.getItem('rvMyRate') || '0', 10) || 0; } catch (e0) {}
+    rpc('rv_rating_stats', { p_site: SITE }).then(function (st) { paintRate(st, mine); }).catch(function () { rateStat.textContent = ''; });
+    ratePick.addEventListener('click', function (e) {
+      var b = e.target.closest('.rv-rp');
+      if (!b) return;
+      var v = +b.getAttribute('data-v');
+      ratePick.querySelectorAll('.rv-rp').forEach(function (x) { x.classList.toggle('on', +x.getAttribute('data-v') <= v); });
+      rpc('rv_rate', { p_rating: v, p_site: SITE, p_hp: '' }).then(function (res) {
+        if (res && res.ok) {
+          try { localStorage.setItem('rvMyRate', String(v)); } catch (e1) {}
+          paintRate({ count: res.count, avg: res.avg }, v);
+        } else if (res && res.err === 'slow') {
+          rateStat.textContent = 'شكرًا! تقييمك محفوظ — جرّب تعدّله بعد شوية.';
+        }
+      }).catch(function () { rateStat.textContent = 'مش قادرين نسجّل التقييم دلوقتي.'; });
+    });
+
     var body = host.querySelector('#rvBody');
     var count = host.querySelector('#rvCount');
     body.addEventListener('input', function () { count.textContent = ar(body.value.length); });
