@@ -1,0 +1,1 @@
+window.RAFEEQ_CONFIG={support:{number:'01223352462',label:'إنستاباي وأورنج كاش'},reviews:{url:'https://jwxgewsmiltfhysbtpvn.supabase.co',key:'sb_publishable_VvYkTE4e2-zXEDTmPqI8GA_aUSysAxz',counter:'https://studywithremoon.goatcounter.com',site:'rafeeq'}};
