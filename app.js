@@ -876,7 +876,7 @@
 
   const SUP = (window.RAFEEQ_CONFIG && window.RAFEEQ_CONFIG.support) || {};
   const hasSupport = () => !!SUP.number;
-  const supportCard = () => hasSupport() ? `<a class="support" href="#/support"><span class="ic">${ic('heart')}</span><span class="tx"><b>ادعم رفيق</b><small>اختياري خالص، ومفيش حاجة بتتقفل لو مدعمتش</small></span><span class="chev">${ic('chev', 18)}</span></a>` : '';
+  const supportCard = () => '';
 
   /* ---------- التخطيط ---------- */
   const TABS = [['', 'home', 'الرئيسية'], ['lib', 'lib', 'مكتبتي'], ['games', 'game', 'ألعاب'], ['me', 'user', 'حسابي']];
@@ -900,7 +900,7 @@
     const n = db.materials.length;
     const due = db.materials.reduce((a, m) => a + dueCards(m).length, 0);
     const st = streak();
-    page(hero('رفيق', 'ذاكر بذكاء، ومن غير ما تدفع جنيه'),
+    page(hero('رفيق', 'ذاكر بذكاء، وكله على جهازك'),
       `<div class="quick">
         <div class="qhead"><b>ذاكرلي بسرعة</b><small>الصق أي كلام وهنطلعلك الملخص والكروت والأسئلة</small></div>
         <textarea id="qtext" placeholder="الصق درسك هنا..."></textarea>
@@ -1296,7 +1296,7 @@
   function viewSupport() {
     if (!hasSupport()) return go('#/');
     const row = (label, v) => v ? `<div class="pay"><div><small>${label}</small><b dir="ltr">${esc(v)}</b></div><button class="btn alt sm" data-a="copyPay" data-v="${esc(v)}">انسخ</button></div>` : '';
-    page(hero('ادعم رفيق', 'لو التطبيق فادك', true),
+    page(hero('رفيق', 'عن التطبيق', true),
       `<div class="card center"><div class="big" style="color:var(--p2)">${ic('heart', 44)}</div><h3>شكراً إنك هنا</h3>
       <p>رفيق مجاني وهيفضل مجاني لكل الطلبة. مفيش إعلانات ومفيش اشتراكات، وكل حاجة شغالة على موبايلك.</p>
       <p>لو حبيت تساهم في إنه يكمل ويتطور، تقدر تبعت أي مبلغ على قدّك. ولو مش عايز، كمّل مذاكرة وانت مبسوط، ومفيش حاجة هتتغير.</p></div>
