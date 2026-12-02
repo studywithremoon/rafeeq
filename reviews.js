@@ -108,12 +108,9 @@
     var text = 'رفيق — تطبيق مذاكرة مجاني بيلخص وبيعمل كروت وأسئلة';
     var wa = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url);
     var fb = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
-    var tg = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
     return '<div class="rv-share"><span class="rv-share-l">شارك رفيق مع أصحابك</span>' +
-      '<a class="rv-sbtn wa" href="' + wa + '" target="_blank" rel="noopener" aria-label="مشاركة على واتساب">واتساب</a>' +
-      '<a class="rv-sbtn fb" href="' + fb + '" target="_blank" rel="noopener" aria-label="مشاركة على فيسبوك">فيسبوك</a>' +
-      '<a class="rv-sbtn tg" href="' + tg + '" target="_blank" rel="noopener" aria-label="مشاركة على تليجرام">تليجرام</a>' +
-      '<button class="rv-sbtn cp" type="button" data-rv-copy>نسخ اللينك</button></div>';
+      '<a class="rv-sbtn wa" href="' + wa + '" target="_blank" rel="noopener">واتساب</a>' +
+      '<a class="rv-sbtn fb" href="' + fb + '" target="_blank" rel="noopener">فيسبوك</a></div>';
   }
 
   function mount(host) {
@@ -209,15 +206,6 @@
         })
         .catch(function () { say('مفيش اتصال بالإنترنت أو الخدمة مش متاحة. جرّب تاني.', true); })
         .then(function () { btn.disabled = false; });
-    });
-
-    host.addEventListener('click', function (e) {
-      if (e.target.closest('[data-rv-copy]')) {
-        var url = location.origin + location.pathname;
-        var done = function () { say('اتنسخ اللينك.'); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, done);
-        else done();
-      }
     });
 
     loadSummary();
