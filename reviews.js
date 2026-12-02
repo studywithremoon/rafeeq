@@ -394,4 +394,8 @@
   else bootVisits();
 
   window.RAFEEQ_REVIEWS = { mount: mount, mountAdmin: mountAdmin, visits: getVisits };
+  if (/^#\/reviews/.test(location.hash)) {
+    var rvBootHost = document.getElementById('rvApp');
+    if (rvBootHost && !rvBootHost.querySelector('.rv-rate')) { try { mount(rvBootHost); } catch (eB) {} }
+  }
 })();
