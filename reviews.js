@@ -394,8 +394,15 @@
   else bootVisits();
 
   window.RAFEEQ_REVIEWS = { mount: mount, mountAdmin: mountAdmin, visits: getVisits };
-  if (/^#\/reviews/.test(location.hash)) {
-    var rvBootHost = document.getElementById('rvApp');
-    if (rvBootHost && !rvBootHost.querySelector('.rv-rate')) { try { mount(rvBootHost); } catch (eB) {} }
+
+  /* فتح لينك مباشر على تبويب الآراء لازم يركّب القسم بدل ما يفضل تحميل */
+  function rvBootMount() {
+    if (!/^#\/reviews/.test(location.hash)) return;
+    var h = document.getElementById('rvApp');
+    if (h && !h.querySelector('.rv-rate')) { try { mount(h); } catch (eB) {} }
   }
+  rvBootMount();
+  window.addEventListener('hashchange', function () { setTimeout(rvBootMount, 60); });
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(rvBootMount, 60); });
+  window.addEventListener('load', function () { setTimeout(rvBootMount, 60); });
 })();
