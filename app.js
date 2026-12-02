@@ -880,7 +880,7 @@
   const supportCard = () => '';
 
   /* ---------- التخطيط ---------- */
-  const TABS = [['', 'home', 'الرئيسية'], ['lib', 'lib', 'مكتبتي'], ['games', 'game', 'ألعاب'], ['me', 'user', 'حسابي']];
+  const TABS = [['', 'home', 'الرئيسية'], ['lib', 'lib', 'مكتبتي'], ['reviews', 'heart', 'الآراء'], ['games', 'game', 'ألعاب'], ['me', 'user', 'حسابي']];
   const nav = cur => `<nav class="nav" aria-label="التنقل">${TABS.map(([r, i, t]) => `<a href="#/${r}" class="${cur === r ? 'on' : ''}"><i>${ic(i, 22)}</i><span>${t}</span></a>`).join('')}</nav>`;
   const hero = (title, sub, back) => `<header class="hero"><div class="wrap"><div class="row">${back ? `<button class="back" data-a="back" aria-label="رجوع">${ic('chev', 20)}</button>` : `<div class="logo" aria-hidden="true">ر</div>`}<div class="htx"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div></div></header>`;
   const page = (h, body, cur) => { $app.innerHTML = h + `<main class="wrap">${body}</main>` + nav(cur); window.scrollTo(0, 0); };
@@ -912,6 +912,8 @@
         <div class="stat"><b>${ar(db.materials.reduce((a, m) => a + m.cards.length, 0))}</b><small>كارت</small></div>
         <div class="stat ${st ? 'hot' : ''}"><b>${ar(st)}</b><small>يوم متتالي</small></div>
       </div>
+      <div class="vchip" data-rv-visits hidden></div>
+      <a class="rvpromo" href="#/reviews"><span class="pico">💬</span><span class="ptx"><b>رأيك في الموقع</b><small>إيه اللي عجبك وإيه اللي محتاج تعديل</small></span><span class="pavg" id="rvPromoAvg"></span></a>
       ${due ? `<div class="card due"><div class="duetx"><b>${ar(due)} كارت مستني مراجعتك النهاردة</b><small>خد ٥ دقايق وراجعهم</small></div><button class="btn sm" data-go="#/review">راجع</button></div>` : ''}
       <h2 class="sec">أدواتك</h2>
       <div class="grid">${TOOLS.map(([k, icn, t, d, c]) => `<a class="tile ${c}" href="#/tool/${k}"><span class="ic">${ic(icn, 22)}</span><span class="tt"><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
@@ -1266,6 +1268,18 @@
       ${memo.cards.every(c => c.done) ? `<div class="card center" style="margin-top:12px"><h3>كسبت في ${ar(memo.tries)} محاولة</h3><button class="btn block" data-a="startMemo" data-id="${memo.id}">العب تاني</button></div>` : ''}`, 'games');
   }
 
+  /* ---------- الآراء ---------- */
+  function viewReviews() {
+    page(hero('رأيك في الموقع', 'إيه اللي عجبك وإيه اللي محتاج تعديل'),
+      `<div id="rvApp"><div class="rv-skel"></div></div>`, 'reviews');
+    try { window.RAFEEQ_REVIEWS.mount(document.getElementById('rvApp')); } catch (e) {}
+  }
+  function viewAdmin() {
+    page(hero('لوحة الآراء', 'موافقة على آراء الزوار قبل النشر'),
+      `<div id="rvAdmin"><div class="rv-skel"></div></div>`, '');
+    try { window.RAFEEQ_REVIEWS.mountAdmin(document.getElementById('rvAdmin')); } catch (e) {}
+  }
+
   /* ---------- حسابي ---------- */
   function viewMe() {
     const total = db.materials.length, cards = db.materials.reduce((a, m) => a + m.cards.length, 0);
@@ -1594,6 +1608,8 @@
       case 'games': return viewGames();
       case 'rec': return viewRec();
       case 'memo': return viewMemo();
+      case 'reviews': return viewReviews();
+      case 'admin': return viewAdmin();
       case 'me': return viewMe();
       case 'support': return viewSupport();
       default: return viewHome();
