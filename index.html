@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
 
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://studywithremoon.github.io https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gc.zgo.at; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob: https://studywithremoon.goatcounter.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://studywithremoon.github.io https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gc.zgo.at; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob: https://studywithremoon.goatcounter.com https://jwxgewsmiltfhysbtpvn.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4c1d95">
 <meta name="color-scheme" content="light dark">
@@ -50,46 +50,8 @@
 <script src="config.js"></script>
 <script src="app.js" defer></script>
 <script src="counter.js" data-site="rafeeq" defer></script>
+<script src="reviews.js" defer></script>
 <script src="https://studywithremoon.github.io/share.js" data-bottom="104px" defer></script>
-<style>
-#rvw{margin:30px auto 26px;max-width:540px;padding:0 14px;direction:rtl;font-family:inherit}
-#rvw .rc{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:16px 15px}
-#rvw h3{margin:0 0 3px;font-size:17px;font-weight:800}
-#rvw .sub{margin:0 0 12px;font-size:12.5px;opacity:.68;line-height:1.6}
-#rvw input,#rvw textarea{width:100%;box-sizing:border-box;margin:0 0 9px;padding:11px 12px;border-radius:12px;
-border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);color:inherit;font:inherit;font-size:14px;outline:none}
-#rvw input:focus,#rvw textarea:focus{border-color:#5eead4}
-#rvw textarea{min-height:62px;resize:vertical}
-#rvw .strow{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;margin:0 0 11px}
-#rvw .st{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0 3px;font-size:25px;line-height:1;cursor:pointer;color:#4b5563;filter:grayscale(1);transition:.12s}
-#rvw .st.on{color:#fbbf24;filter:none;transform:scale(1.06)}
-#rvw .go{width:100%;padding:13px;border:0;border-radius:14px;background:#25d366;color:#062b12;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
-#rvw .go:active{transform:scale(.99)}
-#rvw .hint{margin:9px 0 0;font-size:11px;opacity:.5;text-align:center;line-height:1.6}
-#rvList{max-width:540px;margin:0 auto 30px;padding:0 14px;direction:rtl;display:grid;gap:10px}
-#rvList .rvc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:13px 14px}
-#rvList .nm{font-weight:800;font-size:14px}
-#rvList .biz{font-size:11.5px;opacity:.6}
-#rvList .tx{font-size:13.5px;line-height:1.7;margin-top:6px;opacity:.9}
-#rvList .str{color:#fbbf24;font-size:12px;letter-spacing:1px;margin-top:4px}
-</style>
-<div id="rvList" hidden></div>
-<div id="rvw"><div class="rc">
-<h3>إيه رأيك؟</h3>
-<p class="sub">لو اتعاملت معايا، رأيك بيفرق جدًا. اكتبه هنا وابعته على واتساب في ثانية.</p>
-<input id="rvName" type="text" placeholder="اسمك" autocomplete="name">
-<input id="rvBiz" type="text" placeholder="شغلك أو نشاطك (اختياري)">
-<div class="strow" id="rvStars" role="group" aria-label="التقييم">
-<button class="st" type="button" data-v="1" aria-label="نجمة">★</button>
-<button class="st" type="button" data-v="2" aria-label="نجمتان">★</button>
-<button class="st" type="button" data-v="3" aria-label="3 نجوم">★</button>
-<button class="st" type="button" data-v="4" aria-label="4 نجوم">★</button>
-<button class="st" type="button" data-v="5" aria-label="5 نجوم">★</button>
-</div>
-<textarea id="rvText" placeholder="اكتب سطرين عن تجربتك" maxlength="400"></textarea>
-<button class="go" type="button" id="rvSend">ابعت رأيك على واتساب</button>
-<p class="hint">بيوصلني على واتساب على طول، وأنا اللي بقرر أنشره ولا لأ.</p>
-</div></div>
-<script src="review.js" defer></script>
+
 </body>
 </html>
