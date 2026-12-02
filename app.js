@@ -845,6 +845,7 @@
 
   /* ---------- أيقونات ---------- */
   const P = {
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     lib: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 7h6"/>',
     game: '<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5"/><circle cx="15.5" cy="11.5" r=".8"/><circle cx="18" cy="14" r=".8"/>',
@@ -914,6 +915,7 @@
       ${due ? `<div class="card due"><div class="duetx"><b>${ar(due)} كارت مستني مراجعتك النهاردة</b><small>خد ٥ دقايق وراجعهم</small></div><button class="btn sm" data-go="#/review">راجع</button></div>` : ''}
       <h2 class="sec">أدواتك</h2>
       <div class="grid">${TOOLS.map(([k, icn, t, d, c]) => `<a class="tile ${c}" href="#/tool/${k}"><span class="ic">${ic(icn, 22)}</span><span class="tt"><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
+      <a class="tile t3" href="#/rec" style="margin-top:12px"><span class="ic">${ic('mic', 22)}</span><span class="tt"><b>مسجّل المحاضرات</b><small>سجّل أو حوّل ملف صوت وحمّله</small></span></a>
       <div class="sechead"><h2 class="sec">مواديك</h2>${n > 3 ? `<a class="link" href="#/lib">كل المواد</a>` : ''}</div>
       ${n ? db.materials.slice().reverse().slice(0, 3).map(itemM).join('') : empty('book', 'لسه مفيش مواد', 'ضيف أول مادة وابدأ تلخص وتذاكر', `<button class="btn" data-go="#/add">+ ضيف مادة</button>`)}
       <button class="btn block ghost" data-go="#/add">+ ضيف مادة جديدة</button>
@@ -1032,7 +1034,7 @@
   }
 
   /* ---------- المادة ---------- */
-  const MTABS = [['summary', 'الملخص'], ['terms', 'المصطلحات'], ['cards', 'الكروت'], ['quiz', 'اختبار'], ['ask', 'اسأل المادة'], ['exam', 'امتحان'], ['sheet', 'ورقة مراجعة'], ['text', 'النص']];
+  const MTABS = [['summary', 'الملخص'], ['terms', 'المصطلحات'], ['cards', 'الكروت'], ['quiz', 'اختبار'], ['ask', 'اسأل المادة'], ['exam', 'امتحان'], ['map', 'خريطة ذهنية'], ['sheet', 'ورقة مراجعة'], ['text', 'النص']];
   let quiz = null, fc = null;
 
   const SUM_LEN = { short: 'قصير', med: 'متوسط', long: 'مفصل' };
@@ -1074,6 +1076,7 @@
     tab = tab || 'summary';
     if (tab === 'ask') return askPage(m, id);
     if (tab === 'exam') return examPage(m, id);
+    if (tab === 'map') return mapPage(m, id);
     const tabs = tabsHtml(id, tab);
     let body = '';
 
@@ -1330,6 +1333,12 @@
       m.sumLen = el.dataset.v; save(); route();
     }
     else if (a === 'print') window.print();
+    else if (a === 'dlMap') { const m = mat(h[1]); if (m) dlMap(m, el.dataset.v); }
+    else if (a === 'recStart') recStart();
+    else if (a === 'recStop') { if (REC.mr && REC.mr.state === 'recording') REC.mr.stop(); }
+    else if (a === 'recDl') recDl(el.dataset.v);
+    else if (a === 'recSaveOut') { if (REC.out) dlBlob(REC.out.blob, REC.out.name); }
+    else if (a === 'recClear') { if (REC.url) URL.revokeObjectURL(REC.url); REC.blob = null; REC.buf = null; REC.url = ''; REC.out = null; REC.busy = ''; recUI(); }
     else if (a === 'copySum') { const m = mat(h[1]); navigator.clipboard && navigator.clipboard.writeText(NLP.summarize(m.text, sumCount(m)).join('\n')).then(() => toast('اتنسخ'), () => toast('مقدرناش ننسخ')); }
     else if (a === 'dlSum') {
       const m = mat(h[1]);
@@ -1427,6 +1436,149 @@
     }
   });
 
+  /* ---------- خريطة ذهنية ---------- */
+  function mapData(m) {
+    const secs = NLP.sections(m.text);
+    const title = (secs.docTitle || m.title || 'المادة').slice(0, 40);
+    const branches = secs.slice(0, 12).map(s => ({
+      t: String(s.title).slice(0, 34),
+      k: NLP.keywords(s.sentences.join(' '), 3).map(x => x.word).filter(Boolean)
+    }));
+    return { title, branches };
+  }
+  function mapSvg(d, plain) {
+    const rowH = 58, gapY = 12;
+    const rows = d.branches.map((b, i) => ({ b, y: 14 + i * (rowH + gapY) }));
+    const H = Math.max(120, 14 + rows.length * (rowH + gapY)), rootY = H / 2;
+    const C = plain ? { root: '#6d28d9', br: '#8b5cf6', ktxt: '#ede9fe', txt: '#ffffff', ln: '#a78bfa', bg: '#ffffff' }
+      : { root: 'var(--p2)', br: 'var(--p3)', ktxt: '#ede9fe', txt: '#ffffff', ln: 'var(--p4)', bg: 'none' };
+    const bx = 8, bw = 230, rx = bx + bw + 70, rw = 120, VW = rx + rw / 2 + 8;
+    const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${H}" width="100%" direction="rtl" font-family="system-ui,Tahoma,sans-serif" role="img" aria-label="خريطة ذهنية: ${esc(d.title)}">`;
+    if (plain) s += `<rect width="100%" height="100%" fill="${C.bg}"/>`;
+    s += `<rect x="${rx - rw / 2}" y="${rootY - 28}" width="${rw}" height="56" rx="14" fill="${C.root}"/><text x="${rx}" y="${rootY + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${C.txt}">${esc(cut(d.title, 14))}</text>`;
+    rows.forEach(r => {
+      const cy = r.y + rowH / 2;
+      s += `<path d="M${rx - rw / 2} ${rootY} C ${rx - rw / 2 - 30} ${rootY}, ${bx + bw + 40} ${cy}, ${bx + bw} ${cy}" stroke="${C.ln}" stroke-width="2" fill="none"/>`;
+      s += `<rect x="${bx}" y="${r.y}" width="${bw}" height="${rowH}" rx="12" fill="${C.br}"/><text x="${bx + bw / 2}" y="${r.y + 23}" text-anchor="middle" font-size="14" font-weight="700" fill="${C.txt}">${esc(cut(r.b.t, 24))}</text>`;
+      if (r.b.k.length) s += `<text x="${bx + bw / 2}" y="${r.y + 44}" text-anchor="middle" font-size="12" fill="${C.ktxt}">${esc(cut(r.b.k.join(' · '), 32))}</text>`;
+    });
+    return s + '</svg>';
+  }
+  function mapPage(m, id) {
+    const d = mapData(m);
+    const body = d.branches.length < 2
+      ? `<div class="card"><h3>خريطة ذهنية</h3><p class="muted">المادة مفيهاش عناوين كفاية تتقسم لفروع. اكتب عناوين أقسام في سطور لوحدها وجرّب تاني.</p></div>`
+      : `<div class="card"><div class="cardhead"><h3>خريطة ذهنية</h3></div>
+          <p class="muted small">الفروع هي عناوين المادة، والكلمات تحتها أكتر الكلمات تكراراً في كل قسم. بتتعمل على جهازك من النص نفسه.</p>
+          <div class="mapbox" style="overflow-x:auto;margin:10px 0">${mapSvg(d, false)}</div>
+          <div class="actions"><button class="btn alt sm" data-a="dlMap" data-v="svg">${ic('download', 16)} نزّل SVG</button><button class="btn alt sm" data-a="dlMap" data-v="png">${ic('download', 16)} نزّل صورة PNG</button><button class="btn alt sm" data-a="print">${ic('print', 16)} اطبع</button></div></div>`;
+    page(hero(m.title, 'خريطة ذهنية', true), tabsHtml(id, 'map') + body, 'lib');
+  }
+  function dlBlob(b, name) { const u = document.createElement('a'); u.href = URL.createObjectURL(b); u.download = name; u.click(); setTimeout(() => URL.revokeObjectURL(u.href), 4000); }
+  function dlMap(m, kind) {
+    const svg = mapSvg(mapData(m), true), name = (m.title || 'خريطة').replace(/[\\/:*?"<>|]/g, '-') + ' - خريطة ذهنية';
+    if (kind === 'svg') return dlBlob(new Blob([svg], { type: 'image/svg+xml' }), name + '.svg');
+    const vb = svg.match(/viewBox="0 0 (\d+) (\d+)"/), w = +vb[1] * 2, h = +vb[2] * 2;
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h); c.toBlob(b => b ? dlBlob(b, name + '.png') : toast('تعذر تجهيز الصورة'), 'image/png'); };
+    img.onerror = () => toast('تعذر تجهيز الصورة، نزّل SVG');
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('width="100%"', `width="${w}" height="${h}"`));
+  }
+
+  /* ---------- مسجّل المحاضرات ---------- */
+  const REC = { mr: null, stream: null, chunks: [], blob: null, buf: null, url: '', t0: 0, tm: 0, busy: '', out: null };
+  const recMime = () => ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(n / 1024)) + ' ك.ب';
+  const fmtT = s => ar(Math.floor(s / 60)) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  function encodeWav(buf) {
+    const ch = buf.numberOfChannels, n = buf.length, rate = buf.sampleRate, out = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); out.setUint32(4, 36 + n * ch * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true);
+    out.setUint32(24, rate, true); out.setUint32(28, rate * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); ws(36, 'data'); out.setUint32(40, n * ch * 2, true);
+    const data = []; for (let c = 0; c < ch; c++) data.push(buf.getChannelData(c));
+    let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, data[c][i])); out.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+    return new Blob([out], { type: 'audio/wav' });
+  }
+  async function resample(buf, rate) {
+    const len = Math.max(1, Math.ceil(buf.duration * rate)), oc = new OfflineAudioContext(1, len, rate), s = oc.createBufferSource();
+    s.buffer = buf; s.connect(oc.destination); s.start(); return oc.startRendering();
+  }
+  async function decodeBlob(b) {
+    const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+    try { return await ctx.decodeAudioData(await b.arrayBuffer()); } finally { ctx.close && ctx.close(); }
+  }
+  function recUI() {
+    const el = document.getElementById('recbox'); if (!el) return;
+    const recording = REC.mr && REC.mr.state === 'recording';
+    let h = '';
+    if (recording) h += `<div class="center"><div class="big" style="color:#dc2626">${ic('fire', 40)}</div><b id="rect">${fmtT((Date.now() - REC.t0) / 1000)}</b><p class="muted small">بيسجّل دلوقتي</p><button class="btn block" data-a="recStop">وقّف التسجيل</button></div>`;
+    else {
+      h += `<div class="actions"><button class="btn" data-a="recStart" ${!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) ? 'disabled' : ''}>ابدأ تسجيل بالميكروفون</button><label class="btn alt" style="cursor:pointer">أو اختار ملف صوت<input type="file" id="recfile" accept="audio/*" hidden></label></div>`;
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) h += `<p class="muted small">متصفحك مش بيدعم التسجيل. تقدر تختار ملف صوت وتحوّله.</p>`;
+    }
+    if (REC.busy) h += `<p class="muted" role="status">${esc(REC.busy)}</p>`;
+    if (REC.blob && !recording) {
+      h += `<div class="card" style="margin-top:12px"><h3>التسجيل جاهز</h3><audio controls src="${REC.url}" style="width:100%"></audio>
+        <p class="muted small">الحجم: ${fmtSize(REC.blob.size)}${REC.buf ? ' · المدة: <bdi>' + fmtT(REC.buf.duration) + '</bdi>' : ''}</p>
+        <div class="actions"><button class="btn alt sm" data-a="recDl" data-v="orig">${ic('download', 16)} نزّل زي ما هو</button>
+        <button class="btn alt sm" data-a="recDl" data-v="wav" ${REC.buf ? '' : 'disabled'}>${ic('download', 16)} حوّل لـ WAV</button>
+        <button class="btn alt sm" data-a="recDl" data-v="wav16" ${REC.buf ? '' : 'disabled'}>${ic('download', 16)} WAV صغير (مونو ١٦ ك.هرتز)</button>
+        <button class="btn alt sm" data-a="recDl" data-v="c24" ${REC.buf && recMime() ? '' : 'disabled'}>${ic('download', 16)} ضغط (٢٤ كيلوبت)</button>
+        <button class="btn alt sm" data-a="recDl" data-v="c12" ${REC.buf && recMime() ? '' : 'disabled'}>${ic('download', 16)} ضغط أعلى (١٢ كيلوبت)</button>
+        <button class="btn alt sm" data-a="recClear">${ic('trash', 16)} امسح</button></div>
+        <p class="muted small">الضغط بيسجّل الصوت تاني بجودة أقل، فبياخد نفس مدة التسجيل. الحجم النهائي بيظهر قبل التنزيل. صيغة الضغط بتتحدد حسب متصفحك (${esc((recMime().split(';')[0] || '').replace('audio/', '') || 'غير متاح')}). مفيش MP3 هنا.</p>
+        ${REC.out ? `<div class="card" style="margin-top:10px"><b>الناتج: ${esc(REC.out.name)}</b> · ${fmtSize(REC.out.blob.size)}<div class="actions" style="margin-top:8px"><button class="btn sm" data-a="recSaveOut">نزّل الناتج</button></div></div>` : ''}</div>`;
+    }
+    el.innerHTML = h;
+    const f = document.getElementById('recfile'); if (f) f.onchange = () => f.files[0] && recSet(f.files[0]);
+  }
+  async function recSet(b) {
+    if (REC.url) URL.revokeObjectURL(REC.url);
+    REC.blob = b; REC.url = URL.createObjectURL(b); REC.buf = null; REC.out = null; REC.busy = 'بنجهّز الصوت...'; recUI();
+    try { REC.buf = await decodeBlob(b); REC.busy = ''; } catch (e) { REC.busy = 'المتصفح مقدرش يقرا الملف ده، هتقدر تنزله زي ما هو بس.'; }
+    recUI();
+  }
+  async function recStart() {
+    try {
+      REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (e) { toast('محتاج تسمح بالميكروفون'); return; }
+    const mt = recMime(); REC.chunks = [];
+    REC.mr = mt ? new MediaRecorder(REC.stream, { mimeType: mt }) : new MediaRecorder(REC.stream);
+    REC.mr.ondataavailable = ev => ev.data && ev.data.size && REC.chunks.push(ev.data);
+    REC.mr.onstop = () => { REC.stream.getTracks().forEach(t => t.stop()); clearInterval(REC.tm); recSet(new Blob(REC.chunks, { type: REC.mr.mimeType || mt || 'audio/webm' })); };
+    REC.mr.start(1000); REC.t0 = Date.now(); REC.busy = '';
+    REC.tm = setInterval(() => { const e = document.getElementById('rect'); if (e) e.textContent = fmtT((Date.now() - REC.t0) / 1000); else clearInterval(REC.tm); }, 500);
+    recUI();
+  }
+  function ext(mime) { return /ogg/.test(mime) ? 'ogg' : /mp4/.test(mime) ? 'm4a' : 'webm'; }
+  async function recCompress(bps) {
+    const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), src = ctx.createBufferSource(), dest = ctx.createMediaStreamDestination(), mt = recMime();
+    src.buffer = REC.buf; src.connect(dest);
+    const mr = new MediaRecorder(dest.stream, { mimeType: mt, audioBitsPerSecond: bps }), chunks = [];
+    mr.ondataavailable = ev => ev.data && ev.data.size && chunks.push(ev.data);
+    const done = new Promise(r => { mr.onstop = r; });
+    mr.start(); src.start(); src.onended = () => setTimeout(() => mr.state !== 'inactive' && mr.stop(), 300);
+    await done; ctx.close && ctx.close();
+    return new Blob(chunks, { type: mt });
+  }
+  async function recDl(kind) {
+    if (!REC.blob) return;
+    if (kind === 'orig') return dlBlob(REC.blob, 'تسجيل.' + ext(REC.blob.type));
+    if (!REC.buf) return toast('الملف ده مينفعش يتحوّل');
+    try {
+      if (kind === 'wav') { REC.out = { blob: encodeWav(REC.buf), name: 'تسجيل.wav' }; }
+      else if (kind === 'wav16') { REC.busy = 'بنحوّل...'; recUI(); REC.out = { blob: encodeWav(await resample(REC.buf, 16000)), name: 'تسجيل-صغير.wav' }; }
+      else { REC.busy = 'بنضغط، هياخد ' + fmtT(REC.buf.duration) + '...'; recUI(); const b = await recCompress(kind === 'c12' ? 12000 : 24000); REC.out = { blob: b, name: 'تسجيل-مضغوط.' + ext(b.type) }; }
+    } catch (e) { REC.busy = 'حصلت مشكلة في التحويل. جرّب «نزّل زي ما هو».'; recUI(); return; }
+    REC.busy = ''; recUI();
+  }
+  function viewRec() {
+    page(hero('مسجّل المحاضرات', 'سجّل أو اختار ملف صوت وحمّله بصيغة تانية', true),
+      `<div class="card"><p class="muted small">التسجيل والتحويل والضغط كلهم بيحصلوا على جهازك، والصوت مبيتبعتش لأي مكان. مفيش تفريغ للنص من الصوت هنا.</p><div id="recbox"></div></div>`, '');
+    recUI();
+  }
+
   /* ---------- الراوتر ---------- */
   function route() {
     const p = location.hash.replace(/^#\/?/, '').split('/');
@@ -1440,6 +1592,7 @@
       case 'review': return viewReview();
       case 'plan': return viewPlan();
       case 'games': return viewGames();
+      case 'rec': return viewRec();
       case 'memo': return viewMemo();
       case 'me': return viewMe();
       case 'support': return viewSupport();
