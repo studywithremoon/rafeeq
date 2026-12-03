@@ -275,57 +275,95 @@
   }
 
   /* ---------- لوحة الموافقة ---------- */
-  var AKEY = 'rvAdminCode';
-  function getCode() { try { return localStorage.getItem(AKEY) || ''; } catch (e) { return ''; } }
-  function setCode(c) { try { if (c) localStorage.setItem(AKEY, c); else localStorage.removeItem(AKEY); } catch (e) {} }
+  /* ---------- لوحة الموافقة (دخول بإيميل المالك) ---------- */
+  var SKEY = 'rs_panel_session';
+  function getSession() { try { return JSON.parse(localStorage.getItem(SKEY) || localStorage.getItem('lamsa_session') || 'null'); } catch (e) { return null; } }
+  function saveSession(s) { try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} }
+  function clearSession() { try { localStorage.removeItem(SKEY); localStorage.removeItem('lamsa_session'); } catch (e) {} }
+  function authBase() { return API.replace(/\/rest\/v1\/?$/, ''); }
+  function storeFromHash() {
+    var h = location.hash || '';
+    if (h.indexOf('access_token=') < 0) return false;
+    try {
+      var p = new URLSearchParams(h.slice(1));
+      var at = p.get('access_token');
+      if (!at) return false;
+      saveSession({ access_token: at, refresh_token: p.get('refresh_token'), expires_at: Date.now() + (parseInt(p.get('expires_in') || '3600', 10) * 1000) });
+      history.replaceState(null, '', location.pathname);
+      return true;
+    } catch (e) { return false; }
+  }
+  function refreshSession() {
+    var s = getSession();
+    if (!s || !s.refresh_token) return Promise.resolve(null);
+    return fetch(authBase() + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: KEY },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    }).then(function (r) { if (!r.ok) { clearSession(); return null; } return r.json(); })
+      .then(function (d) {
+        if (!d || !d.access_token) return null;
+        saveSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 });
+        return d.access_token;
+      })
+      .catch(function () { return null; });
+  }
+  function rpcAs(name, body, retried) {
+    var s = getSession();
+    var tok = (s && s.access_token) || KEY;
+    return fetch(API + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + tok },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      if (r.status === 401 && !retried) {
+        return refreshSession().then(function (t) { if (!t) throw new Error('auth'); return rpcAs(name, body, true); });
+      }
+      if (!r.ok) throw new Error('http-' + r.status);
+      return r.json();
+    });
+  }
 
   function mountAdmin(host) {
     if (!host) return;
-    var code = getCode();
-    if (!code) return setupScreen(host);
-    panel(host, code, 'pending');
+    storeFromHash();
+    if (!getSession()) return loginScreen(host);
+    rpcAs('lm_is_owner', {}).then(function (ok) {
+      if (ok === true) return panel(host, 'pending');
+      clearSession(); loginScreen(host, 'الإيميل ده مش إيميل المالك.');
+    }).catch(function () { loginScreen(host); });
   }
 
-  function setupScreen(host) {
-    host.innerHTML =
-      '<div class="card rv-adm"><h3>أول مرة — اعمل كلمة سر للوحة</h3>' +
-      '<p class="muted">كلمة السر دي بتفتح لك طابور الموافقة على الآراء. متديهاش لحد. بتتخزن مشفّرة على السيرفر.</p>' +
-      '<input id="ad1" class="rv-in" type="password" placeholder="كلمة السر (٦ حروف أو أكتر)" autocomplete="new-password">' +
-      '<input id="ad2" class="rv-in" type="password" placeholder="اكتبها تاني" autocomplete="new-password">' +
-      '<button class="btn block" id="adGo" type="button">حفظ كلمة السر</button>' +
-      '<p class="rv-msg" id="adMsg" role="status"></p></div>';
-    host.querySelector('#adGo').addEventListener('click', function () {
-      var a = host.querySelector('#ad1').value;
-      var b = host.querySelector('#ad2').value;
-      var m = host.querySelector('#adMsg');
-      if (a.length < 6) { m.textContent = 'كلمة السر لازم ٦ حروف أو أكتر.'; m.className = 'rv-msg bad'; return; }
-      if (a !== b) { m.textContent = 'الكلمتين مش زي بعض.'; m.className = 'rv-msg bad'; return; }
-      rpc('rv_admin_setup', { p_code: a }).then(function (res) {
-        if (res && res.ok) { setCode(a); panel(host, a, 'pending'); }
-        else { m.textContent = 'فيه كلمة سر متسجلة بالفعل. اكتبها في شاشة الدخول.'; m.className = 'rv-msg bad'; setCode(''); mountAdmin(host); }
-      }).catch(function () { m.textContent = 'حصلت مشكلة، جرّب تاني.'; m.className = 'rv-msg bad'; });
-    });
-  }
-
-  function codeScreen(host) {
+  function loginScreen(host, msg) {
     host.innerHTML =
       '<div class="card rv-adm"><h3>لوحة الآراء</h3>' +
-      '<p class="muted">اكتب كلمة السر اللي عملتها.</p>' +
-      '<input id="adc" class="rv-in" type="password" placeholder="كلمة السر" autocomplete="current-password">' +
-      '<button class="btn block" id="adcGo" type="button">دخول</button>' +
-      '<p class="rv-msg" id="adcMsg" role="status"></p></div>';
+      '<p class="muted">اكتب إيميل المالك، هنبعتلك لينك دخول عليه. مفيش كلمة سر.</p>' +
+      '<input id="adc" class="rv-in" type="email" placeholder="name@example.com" autocomplete="email" dir="ltr">' +
+      '<button class="btn block" id="adcGo" type="button">ابعتلي لينك الدخول</button>' +
+      '<p class="rv-msg' + (msg ? ' bad' : '') + '" id="adcMsg" role="status">' + (msg ? esc(msg) : '') + '</p></div>';
     host.querySelector('#adcGo').addEventListener('click', function () {
-      var c = host.querySelector('#adc').value;
+      var em = host.querySelector('#adc').value.trim();
       var m = host.querySelector('#adcMsg');
-      if (!c) return;
-      rpc('rv_admin_list', { p_code: c, p_status: 'pending', p_site: SITE }).then(function (res) {
-        if (res && res.ok) { setCode(c); panel(host, c, 'pending'); }
-        else { m.textContent = 'كلمة السر غلط، أو المحاولات كتير. استنى ربع ساعة.'; m.className = 'rv-msg bad'; }
-      }).catch(function () { m.textContent = 'حصلت مشكلة، جرّب تاني.'; m.className = 'rv-msg bad'; });
+      if (!em) { m.textContent = 'اكتب الإيميل الأول.'; m.className = 'rv-msg bad'; return; }
+      m.className = 'rv-msg'; m.textContent = 'بنراجع الإيميل...';
+      rpc('lm_can_request', { p_email: em }).then(function (ok) {
+        if (ok !== true) { m.textContent = 'الإيميل ده مش إيميل المالك.'; m.className = 'rv-msg bad'; return; }
+        try { localStorage.setItem('auth_next', location.pathname); } catch (e) {}
+        m.textContent = 'بنبعت...';
+        return fetch(authBase() + '/auth/v1/otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: KEY },
+          body: JSON.stringify({ email: em, create_user: false, gotrue_meta_security: {}, redirect_to: location.origin + location.pathname })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('send');
+          m.className = 'rv-msg';
+          m.textContent = 'اتبعت اللينك على الإيميل. افتحه من نفس الجهاز وهتدخل تلقائي.';
+        });
+      }).catch(function () { m.textContent = 'مش قادر أبعت اللينك، جرّب تاني.'; m.className = 'rv-msg bad'; });
     });
   }
 
-  function panel(host, code, tab) {
+  function panel(host, tab) {
     host.innerHTML = '<div class="rv-admbar"><span class="rv-tabs">' +
       ['pending', 'approved', 'rejected'].map(function (k) {
         var t = { pending: 'بانتظار الموافقة', approved: 'منشور', rejected: 'مرفوض' }[k];
@@ -334,18 +372,18 @@
       '<div id="rvAdmList"><div class="rv-skel"></div></div>';
 
     host.querySelectorAll('[data-tab]').forEach(function (b) {
-      b.addEventListener('click', function () { panel(host, code, b.getAttribute('data-tab')); });
+      b.addEventListener('click', function () { panel(host, b.getAttribute('data-tab')); });
     });
-    host.querySelector('#adOut').addEventListener('click', function () { setCode(''); codeScreen(host); });
+    host.querySelector('#adOut').addEventListener('click', function () { clearSession(); loginScreen(host); });
 
-    rpc('rv_admin_list', { p_code: code, p_status: tab, p_site: SITE }).then(function (res) {
+    rpcAs('rv_owner_list', { p_status: tab, p_site: null }).then(function (res) {
       var box = host.querySelector('#rvAdmList');
-      if (!res || !res.ok) { setCode(''); return codeScreen(host); }
+      if (!res || !res.ok) { clearSession(); return loginScreen(host, 'الجلسة انتهت، ابعت اللينك تاني.'); }
       var items = res.items || [];
       box.innerHTML = '<div class="rv-admcount">بانتظار الموافقة: <b>' + ar(res.pending) + '</b> · منشور: <b>' + ar(res.approved) + '</b> · مرفوض: <b>' + ar(res.rejected) + '</b></div>' +
         (items.length ? items.map(function (r) {
           return '<div class="rv-admcard"><div class="rv-top"><span class="rv-av">' + esc(String(r.name).charAt(0)) + '</span>' +
-            '<span class="rv-who"><b>' + esc(r.name) + '</b><small>' + esc(day(r.created_at)) + '</small></span>' + starRow(r.rating || 0, 'sm') + '</div>' +
+            '<span class="rv-who"><b>' + esc(r.name) + '</b><small>' + esc(day(r.created_at)) + (r.site ? ' · ' + esc(r.site) : '') + '</small></span>' + starRow(r.rating || 0, 'sm') + '</div>' +
             '<p class="rv-body">' + esc(r.body) + '</p>' +
             '<div class="rv-acts">' +
             (r.status !== 'approved' ? '<button class="rv-a ok" data-act="approve" data-id="' + r.id + '">موافقة ونشر</button>' : '') +
@@ -356,8 +394,8 @@
       box.querySelectorAll('[data-act]').forEach(function (b) {
         b.addEventListener('click', function () {
           b.disabled = true;
-          rpc('rv_admin_act', { p_code: code, p_id: +b.getAttribute('data-id'), p_action: b.getAttribute('data-act') })
-            .then(function (r2) { if (r2 && r2.ok) panel(host, code, tab); else b.disabled = false; })
+          rpcAs('rv_owner_act', { p_id: +b.getAttribute('data-id'), p_action: b.getAttribute('data-act') })
+            .then(function (r2) { if (r2 && r2.ok) panel(host, tab); else b.disabled = false; })
             .catch(function () { b.disabled = false; });
         });
       });
