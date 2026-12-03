@@ -325,7 +325,8 @@
   }
 
   function mountAdmin(host) {
-    if (!host) return;
+    if (!host || host.getAttribute('data-mounted')) return;
+    host.setAttribute('data-mounted', '1');
     storeFromHash();
     if (!getSession()) return loginScreen(host);
     rpcAs('lm_is_owner', {}).then(function (ok) {
@@ -434,6 +435,14 @@
   window.RAFEEQ_REVIEWS = { mount: mount, mountAdmin: mountAdmin, visits: getVisits };
 
   /* فتح لينك مباشر على تبويب الآراء لازم يركّب القسم بدل ما يفضل تحميل */
+  function rvBootAdmin() {
+    var host = document.getElementById('rvAdmin');
+    if (!host) return;
+    mountAdmin(host);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(rvBootAdmin, 0); });
+  else setTimeout(rvBootAdmin, 0);
+
   function rvBootMount() {
     if (!/^#\/reviews/.test(location.hash)) return;
     var h = document.getElementById('rvApp');
