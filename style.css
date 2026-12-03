@@ -422,7 +422,7 @@ main.wrap{animation:pageIn .28s cubic-bezier(.22,.8,.3,1) both}
 .rv-in:focus{border-color:var(--p3);box-shadow:0 0 0 3px rgba(139,92,246,.16)}
 .rv-ta{min-height:96px;resize:vertical;line-height:1.7}
 .rv-count{text-align:left;font-size:11px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
-.rv-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rv-hp{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .rv-pick{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px;margin:2px 0 4px}
 .rv-p{background:none;border:0;padding:2px 3px;font-size:30px;line-height:1;color:var(--line);cursor:pointer;transition:transform .12s,color .12s}
 .rv-p.on{color:#f59e0b;transform:scale(1.06)}
